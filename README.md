@@ -4,14 +4,13 @@ This is a tiny GitHub Pages personal homepage for OpenReview registration.
 
 ## Edit before publishing
 
-The page currently uses the public GitHub username `ForRoxy` and conservative
-research-interest text.
+The page currently uses Tianming Xu's name, PKU M.S. student description,
+research-interest text, GitHub link, and public email address.
 
 Optional edits:
 
-- Replace `ForRoxy` with your real name if you want your public homepage to show it.
-- Replace `Researcher` with your current truthful role or affiliation.
-- Add an email address only if you want it to be public.
+- Replace the Google Scholar placeholder link after creating a profile.
+- Replace the placeholder image with a personal photo if desired.
 
 ## Publish on GitHub Pages
 

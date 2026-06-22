@@ -3,11 +3,12 @@
   --ink: #17202a;
   --muted: #5d6978;
   --line: #d9dee6;
-  --paper: #f7f3ed;
+  --paper: #f5f7fb;
   --panel: #ffffff;
   --accent: #0f766e;
   --accent-soft: #d9f0ec;
   --link: #2459a6;
+  --button: #19202a;
 }
 
 * {
@@ -22,8 +23,8 @@ body {
     sans-serif;
   color: var(--ink);
   background:
-    linear-gradient(135deg, rgba(15, 118, 110, 0.12), transparent 36%),
-    linear-gradient(315deg, rgba(36, 89, 166, 0.1), transparent 34%),
+    linear-gradient(135deg, rgba(15, 118, 110, 0.12), transparent 32%),
+    linear-gradient(315deg, rgba(117, 89, 43, 0.1), transparent 34%),
     var(--paper);
 }
 
@@ -94,9 +95,63 @@ h2 {
 
 .summary {
   max-width: 680px;
-  margin-bottom: 0;
+  margin-bottom: 22px;
   font-size: 1.04rem;
   line-height: 1.65;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.action-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  gap: 9px;
+  padding: 0 14px 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(25, 32, 42, 0.16);
+  color: var(--panel);
+  background: var(--button);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    transform 140ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.action-link:hover {
+  transform: translateY(-1px);
+  background: #0f766e;
+  border-color: rgba(15, 118, 110, 0.35);
+}
+
+.action-link.is-disabled {
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.72);
+  pointer-events: none;
+}
+
+.icon-chip {
+  display: inline-grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--button);
+  background: var(--panel);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.is-disabled .icon-chip {
+  color: var(--muted);
+  background: rgba(93, 105, 120, 0.12);
 }
 
 .details {
@@ -115,11 +170,6 @@ ul {
   padding-left: 1.1rem;
   color: var(--muted);
   line-height: 1.75;
-}
-
-.links {
-  list-style: none;
-  padding-left: 0;
 }
 
 @media (max-width: 640px) {

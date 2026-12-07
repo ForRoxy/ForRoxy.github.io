@@ -1,84 +1,356 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f6f9fc">
-<meta name="description" content="ContAff measures whether 3D predictions follow the contact shown in an interaction image. Explore the experiment, the ContAff-Bind architecture, and results.">
-<title>ContAff · Interaction Responsiveness in 3D</title><link rel="icon" href="media/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><script defer src="results.js"></script><script defer src="cases.js"></script><script defer src="viewer.js"></script></head>
-<body><a class="skip" href="#main">Skip to content</a><main id="main">
-<section class="project-hero"><div class="mast"><p class="badge"><span></span>3D VISION <b> / </b> RESEARCH PROJECT</p><h1>ContAff<i aria-hidden="true"></i></h1><p class="paper-title">Measuring Interaction Responsiveness in<br class="wide"> <span class="nowrap">Contact-Aligned</span> 3D Affordance Grounding</p><p class="authors">Tianming&nbsp;Xu<sup>1</sup> · Ziyi&nbsp;Wang<sup>1</sup> · Xinshun&nbsp;Wang<sup>1</sup> · Jianian&nbsp;Gong<sup>1</sup> · Yuqi&nbsp;Su<sup>1</sup> · Yiwei&nbsp;Wang<sup>2</sup> · Yujun&nbsp;Cai<sup>2</sup> · Mengyuan&nbsp;Liu<sup>1</sup></p>
-<p class="affiliations">¹ Peking University Shenzhen Graduate School <span> / </span> ² Southeast University</p>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ContAff · AAAI 2027</title>
+<meta name="description" content="ContAff: Measuring Interaction Responsiveness in Contact-Aligned 3D Affordance Grounding (AAAI 2027). A benchmark with frame-specific 3D contact targets and same-object interaction pairs, and the ContAff-Bind model.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="media/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/pointclouds.js"></script>
+<script defer src="assets/site.js"></script>
+</head>
+<body>
 
-<div class="hero-links"><a class="primary" href="#method">Method Overview</a><a href="#teaser">Motivation</a><button id="code" aria-haspopup="dialog">Code <small>Coming soon</small></button></div></div></section>
-<nav class="toc" aria-label="Page sections"><div><a href="#teaser">Motivation</a><a href="#method">Method Overview</a><a href="#abstract">Abstract</a><a href="#experiment">Interactions</a><a href="#results">Results</a></div></nav><div class="wrap"><section id="teaser" aria-labelledby="overview-title">
-<div class="section-head overview-head"><p class="eyebrow">Motivation</p><h2 id="overview-title">From possible grasps to actual contact.</h2>
-<p>Always highlighting the bottle body works in A without even looking at the hand. It fails in B, where the hand grasps the pump.</p></div>
-<figure class="poster motivation-plate"><table class="motivation-matrix" aria-label="Two grasps of the same bottle: a fixed-map illustration versus frame-specific 3D contact targets">
-<thead><tr><th scope="col">Interaction image</th><th scope="col">Fixed map<small>Illustrative shortcut</small></th><th scope="col">Actual contact<small>Ground truth</small></th></tr></thead>
-<tbody>
-<tr><th scope="row"><img class="grasp-photo" src="media/interactions/bottle-a-rgb.png" width="267" height="267" alt="A hand wrapped around the body of the white bottle."><span class="grasp-label">A · Body grasp</span></th><td><img class="contact-map" src="media/interactions/bottle-a-gt.png" width="111" height="263" alt="Illustration: the same body-centered map in both frames."></td><td><img class="contact-map" src="media/interactions/bottle-a-gt.png" width="111" height="263" alt="Gold contact points on the bottle body."></td></tr>
-<tr><th scope="row"><img class="grasp-photo" src="media/interactions/bottle-b-rgb.png" width="267" height="267" alt="A hand holding the same white bottle by its pump."><span class="grasp-label">B · Pump grasp</span></th><td><img class="contact-map" src="media/interactions/bottle-a-gt.png" width="111" height="263" alt="Illustration: the same body-centered map in both frames."></td><td><img class="contact-map" src="media/interactions/bottle-b-gt.png" width="111" height="263" alt="Gold contact points on the pump, not the bottle body."></td></tr>
-</tbody><tfoot><tr><th scope="row">Across the pair</th><td>No change</td><td>Body to pump</td></tr></tfoot></table>
-<figcaption>Orange marks contact. The fixed map repeats A’s target for illustration; it is not a model prediction.</figcaption></figure>
-<p class="motivation-takeaway"><strong>Why pair the frames.</strong> An object-level target can reward the same map twice. ContAff compares frame-specific contact on the same 3D points: contact shifts from body to pump, while untouched regions stay stable.</p>
+<nav class="topnav" aria-label="Sections">
+  <div class="topnav-inner">
+    <a class="wordmark" href="#top">ContAff</a>
+    <div class="topnav-links">
+      <a href="#benchmark">Benchmark</a>
+      <a href="#scoring">Scoring</a>
+      <a href="#examples">Examples</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#citation">Citation</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-inner">
+    <p class="venue"><span></span>AAAI 2027<b>/</b>3D Affordance Grounding</p>
+    <h1><span class="title-main">ContAff</span><span class="title-sub">Measuring Interaction Responsiveness in Contact-Aligned 3D Affordance Grounding</span></h1>
+    <p class="authors">
+      <span>Tianming Xu<sup>1</sup></span>
+      <span>Ziyi Wang<sup>1*</sup></span>
+      <span>Xinshun Wang<sup>1</sup></span>
+      <span>Jianian Gong<sup>1</sup></span>
+      <span>Yuqi Su<sup>1</sup></span>
+      <span>Yiwei Wang<sup>2</sup></span>
+      <span>Yujun Cai<sup>2</sup></span>
+      <span>Mengyuan Liu<sup>1†</sup></span>
+    </p>
+    <p class="affiliations"><span><sup>1</sup>Peking University Shenzhen Graduate School</span><span><sup>2</sup>Southeast University</span></p>
+    <p class="notes"><span>*Project leader</span><span>†Corresponding author</span></p>
+    <div class="links">
+      <span class="btn disabled" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 2v6h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Paper<small>soon</small></span>
+      <span class="btn disabled" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Code<small>soon</small></span>
+      <a class="btn primary" href="#citation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4H8c0 2 1 3 3 3v2c-3 0-5-2-5-5V7zm8 0h4v4h-3c0 2 1 3 3 3v2c-3 0-5-2-5-5V7z" fill="currentColor"/></svg>BibTeX</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ Teaser ============ -->
+<section class="teaser" aria-labelledby="teaser-title">
+  <div class="teaser-text">
+    <p class="kicker">Motivation</p>
+    <h2 id="teaser-title">Same bottle, two grasps</h2>
+    <p>In <b>A</b> the hand holds the bottle body. In <b>B</b> it holds the pump. The contact moves, so a model that reads the interaction image should move its 3D heatmap with it.</p>
+    <p>Benchmarks that score each image on its own reward a plausible heatmap even when it stays in the same place for every grasp. ContAff gives every frame its own 3D contact target and also checks whether predictions change correctly between interactions with the same object.</p>
+  </div>
+
+  <figure class="teaser-fig" id="teaser">
+    <div class="teaser-inputs" role="group" aria-label="Interaction image">
+      <button type="button" class="shot is-active" data-frame="a" aria-pressed="true">
+        <img src="media/pairs/bottle-a-rgb.png" width="267" height="267" alt="A hand holds a white pump bottle by its body.">
+        <span><b>A</b> body grasp</span>
+      </button>
+      <button type="button" class="shot" data-frame="b" aria-pressed="false">
+        <img src="media/pairs/bottle-b-rgb.png" width="267" height="267" alt="A hand holds the same bottle by its pump.">
+        <span><b>B</b> pump grasp</span>
+      </button>
+    </div>
+    <div class="teaser-arrow" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12h32M26 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="teaser-maps">
+      <div class="map-col">
+        <p class="map-name">Ground truth</p>
+        <div class="map-stack" data-model="gt"><img alt="Ground-truth 3D contact" width="111" height="263"></div>
+        <p class="map-note" data-note="gt"></p>
+      </div>
+      <div class="map-col ours">
+        <p class="map-name">ContAff-Bind</p>
+        <div class="map-stack" data-model="ours"><img alt="ContAff-Bind prediction" width="111" height="263"></div>
+        <p class="map-note" data-note="ours"></p>
+      </div>
+      <div class="map-col prior">
+        <p class="map-name">Prior method</p>
+        <div class="map-stack" data-model="iagnet"><img alt="Prediction of a prior method" width="111" height="263"></div>
+        <p class="map-note" data-note="iagnet"></p>
+      </div>
+    </div>
+    <figcaption>
+      <span class="legend-contact">Orange marks predicted or annotated contact on the object's 3D points.</span>
+      <button type="button" class="play" id="teaser-play" aria-pressed="true">Pause</button>
+    </figcaption>
+  </figure>
 </section>
-<section id="method" class="chapter" aria-labelledby="method-heading"><span id="idea" class="alias" aria-hidden="true"></span><div class="section-head"><p class="eyebrow">ContAff-Bind &nbsp; / &nbsp; Model architecture</p><h2 id="method-heading">Method Overview</h2><p class="standfirst">A small contact cue in the image becomes a heatmap on the object’s 3D surface.</p></div>
-<figure class="plate"><div class="platebar"><span>ContAff-Bind pipeline</span><button class="enlarge" data-img="pipeline" aria-haspopup="dialog">Enlarge pipeline</button></div><button class="image-open" data-img="pipeline" type="button" aria-label="Open full-resolution pipeline" aria-haspopup="dialog"><img src="media/pipeline.jpg" alt="Full ContAff-Bind pipeline, from recursive contact grounding on the left through Aff-token routing to contact-calibrated surface binding and point-level contact on the right." width="2519" height="1011"></button><figcaption>ContAff-Bind processes one interaction at a time.</figcaption></figure>
-<div class="reading"><article><span class="line blue"></span><h3>Recursive contact grounding</h3><p>Refine supported image cells and extract a global Aff token together with patch-level contact scores.</p></article><article><span class="line violet"></span><h3>Aff-token routing</h3><p>Combine the Aff token and contact scores with frozen DINOv2 patches. Keep all patches and append the base Aff token.</p></article><article><span class="line orange"></span><h3>Contact-calibrated surface binding</h3><p>Bind the complete condition field to coarse and middle 3D anchors. Propagate the bound features to score each surface point.</p></article></div></section>
-<div class="glance" aria-label="Benchmark at a glance"><a href="#experiment"><span>PAIR PROTOCOL</span><strong>5.46M</strong><small>candidate pairs across the seen and unseen regimes</small></a><a href="#abstract"><span>OBJECT COVERAGE</span><strong>35</strong><small>object categories with frame-specific contact targets</small></a><a href="#results"><span>EVALUATION</span><strong>2 settings</strong><small>single-frame localization and paired responsiveness</small></a></div><section id="abstract" class="chapter abstract"><div class="section-head"><p class="eyebrow">Research summary</p><h2>Abstract</h2></div><p>A plausible heatmap for an object is not evidence that a model used the interaction image. Single-frame localization scores do not directly test that distinction. ContAff pairs different grasps of the same object on a shared 3D surface, so we can measure both where contact shifts and where it should remain stable.</p><p>ContAff-Bind preserves local image evidence through recursive contact grounding, Aff-token routing and multi-scale surface binding. We study single-frame localization and the recovery of interaction-induced changes from frozen representations in both seen and unseen regimes.</p></section>
-<div class="section-head demo-head"><p class="eyebrow">Interactive examples</p><h2>Contact in the observed interaction</h2><p class="standfirst">Follow two grasps of the same object from the RGB frames to their contact maps.</p></div><section id="experiment" class="evidence" aria-labelledby="demo-title">
-<div class="case-top"><div><p class="overline">INTERACTION STUDY &nbsp;/&nbsp; PAIRED OBSERVATIONS</p><h2 id="demo-title">Same object. Different contact.</h2></div><div class="switch" role="group" aria-label="Paper example"><button type="button" data-case="bottle" aria-pressed="true">Bottle · unseen</button><button type="button" data-case="bowl" aria-pressed="false">Bowl · seen</button></div></div>
-<p id="case-intro" aria-live="polite">In A, the hand wraps around the bottle body. In B, it holds the pump. The frame-specific contact target moves with the hand.</p>
-<div class="pair-cards"><article class="interaction"><h3><b>A</b> <span id="name-a">Bottle body</span></h3><div class="case-content"><figure class="photo"><img id="rgb-a" src="media/interactions/bottle-a-rgb.png" alt="A hand wraps around the body of a white pump bottle." width="267" height="267"><figcaption>Interaction image</figcaption></figure><div class="maps"><figure><img id="gt-a" src="media/interactions/bottle-a-gt.png" alt="Ground-truth contact on the bottle body" width="111" height="263"><figcaption>Ground truth</figcaption></figure><figure><img id="model-a" src="media/interactions/bottle-a-ours.png" alt="ContAff-Bind contact map for interaction A" width="111" height="263"><figcaption data-model-label>ContAff-Bind</figcaption></figure></div></div></article><article class="interaction"><h3><b>B</b> <span id="name-b">Bottle pump</span></h3><div class="case-content"><figure class="photo"><img id="rgb-b" src="media/interactions/bottle-b-rgb.png" alt="A hand holds the same white bottle by its pump." width="267" height="267"><figcaption>Interaction image</figcaption></figure><div class="maps"><figure><img id="gt-b" src="media/interactions/bottle-b-gt.png" alt="Ground-truth contact on the bottle pump" width="111" height="263"><figcaption>Ground truth</figcaption></figure><figure><img id="model-b" src="media/interactions/bottle-b-ours.png" alt="ContAff-Bind contact map for interaction B" width="111" height="263"><figcaption data-model-label>ContAff-Bind</figcaption></figure></div></div></article></div>
-<div class="case-tools"><span><i aria-hidden="true"></i> Orange marks contact on the 3D surface.</span><span class="model-chip">Model &nbsp; / &nbsp; ContAff-Bind</span></div>
-<details class="delta"><summary>Signed contact change <span>A − B</span></summary><div class="delta-content"><p>Subtract the two maps point by point. Red and blue distinguish opposite directions of contact change; gray marks little change.</p><figure><img id="gt-delta" src="media/interactions/bottle-delta-gt.png" alt="Ground-truth signed difference, interaction A minus B"><figcaption>Ground truth</figcaption></figure><figure><img id="model-delta" src="media/interactions/bottle-delta-ours.png" alt="ContAff-Bind signed difference, interaction A minus B"><figcaption data-model-label>ContAff-Bind</figcaption></figure></div></details></section>
-<p class="stage-caption">RGB frames, ground truth and predictions are matched panels from the paper. Predictions shown here use the Setting 2 adapter; they are not computed live.</p>
-<details class="geometry"><summary>Optional illustration: rotate a synthetic contact field</summary><section class="stage" aria-labelledby="geometry-title">
-<div class="stage-head"><div><p class="overline">SYNTHETIC GEOMETRY</p><h2 id="geometry-title">One surface. Two interactions.</h2></div>
-<div class="switch" role="group" aria-label="Experiment view"><button data-state="pair" aria-pressed="true">Pair</button><button data-state="difference" aria-pressed="false">Difference</button></div></div>
-<div class="scope"><canvas id="cloud" role="img" aria-label="Two matched bowl surfaces with contact on opposite sides of the rim."></canvas><div class="state-labels" aria-hidden="true"><span>A &nbsp;/&nbsp; Left rim</span><span>B &nbsp;/&nbsp; Right rim</span></div></div>
-<div class="stage-foot"><p id="description" aria-live="polite">The geometry stays fixed. The highlighted contact moves.</p><label>Orbit <input type="range" id="yaw" min="-95" max="95" value="0" aria-label="Rotate the canonical surface"></label><button id="reset" type="button">Reset view</button></div></section>
-<p class="stage-caption"><strong>Interactive illustration.</strong> Drag to rotate both views, or compare their signed difference. The point cloud and contact fields are synthetic, not model outputs and not reconstructions of the photographs above.</p></details>
-<section id="results" class="chapter"><div class="section-head"><p class="eyebrow">Evaluation</p><h2>Benchmark results</h2><p class="standfirst">Test scores from the paper’s main comparison. Setting 1 measures localization in one frame; Setting 2 measures contact change recovered from pairs of frozen representations.</p></div>
-<div class="comparison"><div class="table-controls" hidden><label>Protocol <select id="table-setting"><option value="s1">Setting 1 · Localization</option><option value="s2" selected>Setting 2 · Responsiveness</option></select></label><label>Object split <select id="table-split"><option value="seen">Seen</option><option value="unseen">Unseen</option></select></label><span class="sr-only" role="status" id="table-status"></span></div>
-<article class="comparison-panel" data-setting="s1" data-split="seen"><div class="table-scroll" tabindex="0" role="region" aria-label="Setting 1 · Localization / Seen scores"><table><caption>Setting 1 · Localization / Seen</caption><thead><tr><th scope="col">Method</th><th scope="col">aIoU</th><th scope="col">AP</th><th scope="col">AUC</th><th scope="col">SIM</th></tr></thead><tbody>
-<tr><th scope="row">PMF<sup>†</sup></th><td>0.257</td><td>0.462</td><td>0.823</td><td>0.407</td></tr>
-<tr><th scope="row">PFusion<sup>†</sup></th><td>0.255</td><td>0.460</td><td>0.824</td><td>0.407</td></tr>
-<tr><th scope="row">XMFNet<sup>†</sup></th><td>0.219</td><td>0.405</td><td>0.783</td><td>0.355</td></tr>
-<tr><th scope="row">LEMON-3D</th><td>0.254</td><td>0.456</td><td>0.821</td><td>0.394</td></tr>
-<tr><th scope="row">InteractVLM</th><td>0.225</td><td>0.416</td><td>0.799</td><td>0.368</td></tr>
-<tr><th scope="row">IAGNet<sup>‡</sup></th><td>0.278</td><td>0.486</td><td>0.837</td><td>0.416</td></tr>
-<tr><th scope="row">GREAT</th><td>0.262</td><td>0.463</td><td>0.821</td><td>0.399</td></tr>
-<tr><th scope="row">HAMMER</th><td>0.224</td><td>0.415</td><td>0.793</td><td>0.362</td></tr>
-<tr><th scope="row">ContAff-Bind</th><td>0.296</td><td>0.499</td><td>0.842</td><td>0.427</td></tr></tbody></table></div></article>
-<article class="comparison-panel" data-setting="s1" data-split="unseen"><div class="table-scroll" tabindex="0" role="region" aria-label="Setting 1 · Localization / Unseen scores"><table><caption>Setting 1 · Localization / Unseen</caption><thead><tr><th scope="col">Method</th><th scope="col">aIoU</th><th scope="col">AP</th><th scope="col">AUC</th><th scope="col">SIM</th></tr></thead><tbody>
-<tr><th scope="row">PMF<sup>†</sup></th><td>0.135</td><td>0.257</td><td>0.682</td><td>0.272</td></tr>
-<tr><th scope="row">PFusion<sup>†</sup></th><td>0.119</td><td>0.268</td><td>0.692</td><td>0.272</td></tr>
-<tr><th scope="row">XMFNet<sup>†</sup></th><td>0.143</td><td>0.270</td><td>0.695</td><td>0.299</td></tr>
-<tr><th scope="row">LEMON-3D</th><td>0.146</td><td>0.293</td><td>0.710</td><td>0.294</td></tr>
-<tr><th scope="row">InteractVLM</th><td>0.119</td><td>0.246</td><td>0.660</td><td>0.261</td></tr>
-<tr><th scope="row">IAGNet<sup>‡</sup></th><td>0.145</td><td>0.294</td><td>0.705</td><td>0.319</td></tr>
-<tr><th scope="row">GREAT</th><td>0.133</td><td>0.272</td><td>0.689</td><td>0.314</td></tr>
-<tr><th scope="row">HAMMER</th><td>0.153</td><td>0.289</td><td>0.700</td><td>0.311</td></tr>
-<tr><th scope="row">ContAff-Bind</th><td>0.179</td><td>0.325</td><td>0.719</td><td>0.332</td></tr></tbody></table></div></article>
-<article class="comparison-panel" data-setting="s2" data-split="seen"><div class="table-scroll" tabindex="0" role="region" aria-label="Setting 2 · Responsiveness / Seen scores"><table><caption>Setting 2 · Responsiveness / Seen</caption><thead><tr><th scope="col">Method</th><th scope="col">CIoU</th><th scope="col">Direction</th><th scope="col">Magnitude</th><th scope="col">Stability</th></tr></thead><tbody>
-<tr><th scope="row">PMF<sup>†</sup></th><td>0.380</td><td>0.706</td><td>0.672</td><td>0.660</td></tr>
-<tr><th scope="row">PFusion<sup>†</sup></th><td>0.398</td><td>0.706</td><td>0.604</td><td>0.709</td></tr>
-<tr><th scope="row">XMFNet<sup>†</sup></th><td>0.408</td><td>0.696</td><td>0.677</td><td>0.718</td></tr>
-<tr><th scope="row">LEMON-3D</th><td>0.400</td><td>0.683</td><td>0.629</td><td>0.707</td></tr>
-<tr><th scope="row">InteractVLM</th><td>0.279</td><td>0.685</td><td>0.635</td><td>0.488</td></tr>
-<tr><th scope="row">IAGNet<sup>‡</sup></th><td>0.398</td><td>0.695</td><td>0.731</td><td>0.692</td></tr>
-<tr><th scope="row">GREAT</th><td>0.402</td><td>0.691</td><td>0.698</td><td>0.689</td></tr>
-<tr><th scope="row">HAMMER</th><td>0.347</td><td>0.641</td><td>0.587</td><td>0.634</td></tr>
-<tr><th scope="row">ContAff-Bind</th><td>0.434</td><td>0.712</td><td>0.779</td><td>0.719</td></tr></tbody></table></div></article>
-<article class="comparison-panel" data-setting="s2" data-split="unseen"><div class="table-scroll" tabindex="0" role="region" aria-label="Setting 2 · Responsiveness / Unseen scores"><table><caption>Setting 2 · Responsiveness / Unseen</caption><thead><tr><th scope="col">Method</th><th scope="col">CIoU</th><th scope="col">Direction</th><th scope="col">Magnitude</th><th scope="col">Stability</th></tr></thead><tbody>
-<tr><th scope="row">PMF<sup>†</sup></th><td>0.267</td><td>0.557</td><td>0.471</td><td>0.555</td></tr>
-<tr><th scope="row">PFusion<sup>†</sup></th><td>0.278</td><td>0.569</td><td>0.403</td><td>0.633</td></tr>
-<tr><th scope="row">XMFNet<sup>†</sup></th><td>0.310</td><td>0.583</td><td>0.530</td><td>0.549</td></tr>
-<tr><th scope="row">LEMON-3D</th><td>0.340</td><td>0.573</td><td>0.484</td><td>0.681</td></tr>
-<tr><th scope="row">InteractVLM</th><td>0.293</td><td>0.570</td><td>0.403</td><td>0.610</td></tr>
-<tr><th scope="row">IAGNet<sup>‡</sup></th><td>0.313</td><td>0.593</td><td>0.362</td><td>0.631</td></tr>
-<tr><th scope="row">GREAT</th><td>0.305</td><td>0.567</td><td>0.437</td><td>0.591</td></tr>
-<tr><th scope="row">HAMMER</th><td>0.348</td><td>0.565</td><td>0.548</td><td>0.624</td></tr>
-<tr><th scope="row">ContAff-Bind</th><td>0.376</td><td>0.600</td><td>0.637</td><td>0.682</td></tr></tbody></table></div></article>
-<p class="table-note">† Adapted fusion method. ‡ Uses ground-truth hand and object boxes. All metrics are higher-is-better; read Stability together with the three change metrics.</p></div></section>
-<footer><a class="brand" href="#main">ContAff</a><span>Contact-aligned 3D affordance grounding</span><a href="#main">Back to top</a></footer></div></main>
-<dialog id="release" aria-labelledby="release-title"><p class="eyebrow">SOURCE CODE</p><h2 id="release-title">Coming soon.</h2><p>The model repository is being prepared. Training data and pretrained weights are not distributed by this site.</p><form method="dialog"><button class="solid">Close</button></form></dialog>
-<dialog id="lightbox" aria-labelledby="fig-title"><div class="lightbar"><strong id="fig-title">Paper figure</strong><label class="inspect">Inspect <select id="panel-focus"><option value="all">Full diagram</option><option value="ground">Grounding</option><option value="route">Routing</option><option value="bind">Binding</option></select></label><button id="zoom" type="button" aria-pressed="false">Zoom in</button><form method="dialog"><button>Close</button></form></div><div id="viewport"><img id="detail" alt=""></div></dialog></body></html>
+
+<!-- ============ Abstract ============ -->
+<section class="block narrow" id="abstract" aria-labelledby="abstract-title">
+  <h2 id="abstract-title">Abstract</h2>
+  <p>An interaction image reveals not only what an object affords, but where that affordance is realized through contact. Yet current benchmarks score interactions independently, so a model can perform well while producing nearly the same plausible heatmap for different contacts on the same object. Such a model follows an object prior, not the depicted interaction. We call this missing ability <em>interaction responsiveness</em>. To measure it, we formulate <em>contact-aligned 3D affordance grounding</em> and introduce ContAff, a benchmark with frame-specific 3D targets and 3.31M unique unordered same-object pairs. We introduce two evaluation settings: Setting&nbsp;1 measures single-interaction localization; Setting&nbsp;2 evaluates interaction responsiveness through a controlled response-recovery protocol. Each Setting&nbsp;1 predictor is frozen, and the same capacity-controlled pair adapter measures whether its representation supports recovering contact change while preserving stable regions. Our reference model, ContAff-Bind, preserves the spatial support of local contact evidence by binding dense image patches to multi-scale 3D surface anchors. Experiments on seen and unseen objects show that localization scores can mask response failures. On both splits, ContAff-Bind ranks first in Setting&nbsp;1 aIoU and in all four response metrics under the controlled Setting&nbsp;2 protocol. ContAff makes image conditioning a testable behavior rather than a property assumed from the input.</p>
+</section>
+
+<!-- ============ Benchmark ============ -->
+<section class="block" id="benchmark" aria-labelledby="benchmark-title">
+  <div class="block-head">
+    <p class="kicker">Benchmark</p>
+    <h2 id="benchmark-title">Frame-specific contact on a shared 3D surface</h2>
+    <p class="lede">Each target is computed from the hand and object geometry of its own frame. All frames of one object share a canonical <span class="nw">2,048-point</span> cloud with a fixed point order, so any two predictions for that object can be compared point by point.</p>
+  </div>
+
+  <dl class="stats">
+    <div><dt>Interaction frames</dt><dd>26K</dd><span>real images, curated</span></div>
+    <div><dt>Object groups</dt><dd>300</dd><span>one canonical point cloud each</span></div>
+    <div><dt>Categories</dt><dd>35</dd><span>mugs, bottles, utensils, bowls…</span></div>
+    <div><dt>Same-object pairs</dt><dd>3.31M</dd><span>unique unordered pairs</span></div>
+    <div><dt>Sources</dt><dd>4</dd><span>DexYCB, OakInk, HOI4D, HOT3D</span></div>
+  </dl>
+
+  <div class="settings">
+    <article class="setting s1">
+      <p class="setting-tag">Setting 1</p>
+      <h3>Localization</h3>
+      <p>One interaction image, one predicted heatmap, one frame-specific target.</p>
+      <ul class="chips"><li>aIoU</li><li>AP</li><li>AUC</li><li>SIM</li></ul>
+    </article>
+    <article class="setting s2">
+      <p class="setting-tag">Setting 2</p>
+      <h3>Responsiveness</h3>
+      <p>Two interactions with the same object. The change between the two predictions is compared with the change between the two targets. Every Setting&nbsp;1 model is frozen and receives an identical lightweight pair adapter, so the score reflects what its representation retains.</p>
+      <ul class="chips"><li>Change IoU</li><li>Direction</li><li>Magnitude</li><li>Stable Rate</li></ul>
+    </article>
+  </div>
+
+  <figure class="plate">
+    <button type="button" class="zoomable" data-full="media/benchmark.png" data-title="ContAff overview and statistics" aria-label="Open the benchmark figure at full size">
+      <img src="media/benchmark.png" width="2400" height="844" loading="lazy" alt="ContAff overview: contact-changing and contact-stable pairs, the two evaluation settings with their metrics, and per-category counts of frames and pairs.">
+    </button>
+    <figcaption>(a) Contact-changing and contact-stable pairs share one canonical point cloud. (b) The two settings, their properties and metrics. (c) Unseen-regime Setting&nbsp;1 frames per source, the 3.31M-pair candidate pool, and the changing and stable pairs sampled for Setting&nbsp;2.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ Scoring playground ============ -->
+<section class="block" id="scoring" aria-labelledby="scoring-title">
+  <div class="block-head">
+    <p class="kicker">Setting 2 in practice</p>
+    <h2 id="scoring-title">Scoring a pair of interactions</h2>
+    <p class="lede">For a pair A, B of the same object, the benchmark subtracts the two targets, Δt&nbsp;=&nbsp;t<sub>A</sub>&nbsp;−&nbsp;t<sub>B</sub>, and the two predictions, Δs&nbsp;=&nbsp;s<sub>A</sub>&nbsp;−&nbsp;s<sub>B</sub>, and compares them point by point. Drag the objects to rotate them, change where the prediction for B puts contact, and watch the four response metrics.</p>
+  </div>
+
+  <div class="lab" id="lab">
+    <div class="lab-stage">
+      <div class="lab-bar">
+        <div class="seg" role="group" aria-label="Object">
+          <button type="button" data-lobj="jug" aria-pressed="true">Milk jug</button>
+          <button type="button" data-lobj="cleaner" aria-pressed="false">Cleaner bottle</button>
+        </div>
+        <div class="seg" role="group" aria-label="What to show">
+          <button type="button" data-lview="a" aria-pressed="false">Frame A</button>
+          <button type="button" data-lview="b" aria-pressed="false">Frame B</button>
+          <button type="button" data-lview="delta" aria-pressed="true">Change</button>
+        </div>
+      </div>
+      <p class="lab-pair" id="lab-pair"></p>
+      <div class="lab-maps">
+        <figure>
+          <canvas id="lab-gt" aria-label="Target heatmaps on the object, drag to rotate"></canvas>
+          <figcaption id="cap-gt">Target change Δt</figcaption>
+        </figure>
+        <figure>
+          <canvas id="lab-pred" aria-label="Predicted heatmaps on the object, drag to rotate"></canvas>
+          <figcaption id="cap-pred">Predicted change Δs</figcaption>
+        </figure>
+      </div>
+      <div class="lab-foot">
+        <div class="lab-legend" id="lab-legend" aria-hidden="true"></div>
+        <button type="button" class="ghost" id="lab-reset">Reset view</button>
+      </div>
+    </div>
+
+    <div class="lab-panel">
+      <div class="lab-controls">
+      <div class="presets" role="group" aria-label="Example behaviors">
+        <button type="button" data-preset="follow" aria-pressed="true">Follows the hand</button>
+        <button type="button" data-preset="repeat" aria-pressed="false">Repeats map A</button>
+        <button type="button" data-preset="drift" aria-pressed="false">Wrong part</button>
+        <button type="button" data-preset="noisy" aria-pressed="false">Noisy</button>
+      </div>
+
+      <label class="slider"><span>Where the B prediction puts contact</span>
+        <input type="range" id="lab-follow" min="0" max="1" step="0.01" value="1">
+        <span class="ends"><em id="end-a">handle (as in A)</em><em id="end-w">rim</em><em id="end-b">body (as in B)</em></span>
+      </label>
+      <label class="slider"><span>Prediction strength</span>
+        <input type="range" id="lab-gain" min="0.2" max="1.6" step="0.01" value="1">
+        <span class="ends"><em>weak</em><em>matches target</em><em>strong</em></span>
+      </label>
+      <label class="slider"><span>Background noise</span>
+        <input type="range" id="lab-noise" min="0" max="0.12" step="0.005" value="0">
+        <span class="ends"><em>none</em><em></em><em>high</em></span>
+      </label>
+      </div>
+
+      <div class="lab-scores">
+      <div class="meters" aria-live="polite">
+        <div class="meter" data-k="ciou"><span class="m-name">Change IoU</span><span class="m-bar"><i></i></span><span class="m-val">0</span><span class="m-def">overlap of points that change, |Δt| ≥ 0.08, with points the prediction changes</span></div>
+        <div class="meter" data-k="dir"><span class="m-name">Direction</span><span class="m-bar"><i></i></span><span class="m-val">0</span><span class="m-def">share of changed points where Δs has the sign of Δt</span></div>
+        <div class="meter" data-k="mag"><span class="m-name">Magnitude</span><span class="m-bar"><i></i></span><span class="m-val">0</span><span class="m-def">min(r, 1/r) with r = Σ|Δs| / Σ|Δt| on changed points</span></div>
+        <div class="meter" data-k="stab"><span class="m-name">Stable Rate</span><span class="m-bar"><i></i></span><span class="m-val">0</span><span class="m-def">share of stable points, |Δt| ≤ 0.03, that the prediction leaves unchanged</span></div>
+      </div>
+      <p class="lab-read" id="lab-read"></p>
+      </div>
+    </div>
+  </div>
+  <p class="fineprint">Illustration with hand-drawn contact maps on <span class="nw">2,048-point</span> clouds sampled from the CC0 models <a href="https://polyhaven.com/a/jug_01">Jug 01</a> and <a href="https://polyhaven.com/a/all_purpose_cleaner">All Purpose Cleaner</a> (Poly Haven). Thresholds and formulas follow the released evaluation code; benchmark scores are averaged over all test pairs and then over object groups.</p>
+</section>
+
+<!-- ============ Real examples ============ -->
+<section class="block" id="examples" aria-labelledby="examples-title">
+  <div class="block-head">
+    <p class="kicker">Examples</p>
+    <h2 id="examples-title">Paired predictions from the paper</h2>
+    <p class="lede">Object geometry is fixed and only the interaction image changes. Switch between the two frames, or look at their signed difference, to see which models move with the contact.</p>
+  </div>
+
+  <div class="viewer" id="viewer">
+    <div class="viewer-bar">
+      <div class="seg" role="group" aria-label="Object">
+        <button type="button" data-obj="bottle" aria-pressed="true">Bottle <small>unseen</small></button>
+        <button type="button" data-obj="bowl" aria-pressed="false">Bowl <small>seen</small></button>
+      </div>
+      <div class="seg" role="group" aria-label="View">
+        <button type="button" data-view="a" aria-pressed="true">Frame A</button>
+        <button type="button" data-view="b" aria-pressed="false">Frame B</button>
+        <button type="button" data-view="delta" aria-pressed="false">A − B</button>
+      </div>
+    </div>
+    <div class="viewer-grid">
+      <figure class="v-input">
+        <div class="rgbs"><img id="v-rgb" alt="" width="267" height="267"><img id="v-rgb2" alt="Interaction image B" width="267" height="267" hidden></div>
+        <figcaption id="v-rgb-cap">Interaction A</figcaption>
+      </figure>
+      <figure class="v-map"><img data-m="gt" alt="" ><figcaption>Ground truth</figcaption></figure>
+      <figure class="v-map ours"><img data-m="ours" alt=""><figcaption>ContAff-Bind</figcaption></figure>
+      <figure class="v-map"><img data-m="iagnet" alt=""><figcaption>IAGNet</figcaption></figure>
+      <figure class="v-map"><img data-m="great" alt=""><figcaption>GREAT</figcaption></figure>
+    </div>
+    <div class="viewer-foot">
+      <p id="v-text"></p>
+      <div class="scale" id="v-scale"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Method ============ -->
+<section class="block" id="method" aria-labelledby="method-title">
+  <div class="block-head">
+    <p class="kicker">Method</p>
+    <h2 id="method-title">ContAff-Bind</h2>
+    <p class="lede">The contact cue in an interaction image is small. ContAff-Bind keeps its spatial support all the way from image patches to points on the 3D surface.</p>
+  </div>
+
+  <div class="modules" role="tablist" aria-label="Modules">
+    <button type="button" role="tab" class="mod m1" data-mod="1" aria-selected="false"><span class="n">1</span>Recursive Contact Grounding</button>
+    <button type="button" role="tab" class="mod m2" data-mod="2" aria-selected="false"><span class="n">2</span>Aff-Token Routing</button>
+    <button type="button" role="tab" class="mod m3" data-mod="3" aria-selected="false"><span class="n">3</span>Contact-Calibrated Surface Binding</button>
+  </div>
+
+  <figure class="plate pipeline">
+    <div class="pipe-wrap" id="pipe">
+      <img src="media/pipeline.jpg" width="3000" height="1204" alt="ContAff-Bind architecture: recursive contact grounding, Aff-token routing, and contact-calibrated surface binding.">
+      <svg class="pipe-mask" viewBox="0 0 3000 1204" preserveAspectRatio="none" aria-hidden="true"><path id="pipe-shade" d="" fill-rule="evenodd"/></svg>
+    </div>
+    <div class="mod-text" id="mod-text" aria-live="polite">
+      <p data-mod="0">Select a module to highlight it in the figure. Click the figure to open it at full size.</p>
+      <p data-mod="1" hidden><b>Recursive Contact Grounding.</b> A multimodal LLM searches a coarse grid over the whole image and recursively refines the cells that support the hand–object contact. It returns a global Aff token <i>z</i> and dense patch-level contact scores <i>s</i>. The prompt names only the target object and the active hand.</p>
+      <p data-mod="2" hidden><b>Aff-Token Routing.</b> The Aff token and the contact scores bias attention over frozen DINOv2 patches. A gated residual route writes the result back into every patch, so the full dense field is kept and the base Aff token is appended to it.</p>
+      <p data-mod="3" hidden><b>Contact-Calibrated Surface Binding.</b> Routed patches are bound to coarse and middle 3D anchors from PointNet++ through two complementary normalizations: deposition decides where evidence lands, reverse normalization decides what each anchor retrieves. Multi-scale propagation and a surface decoder then score every point.</p>
+    </div>
+    <button type="button" class="zoomable plate-open" data-full="media/pipeline.jpg" data-title="ContAff-Bind architecture">Open full size</button>
+  </figure>
+</section>
+
+<!-- ============ Results ============ -->
+<section class="block" id="results" aria-labelledby="results-title">
+  <div class="block-head">
+    <p class="kicker">Results</p>
+    <h2 id="results-title">Localization rank and response rank differ</h2>
+    <p class="lede">ContAff-Bind leads Setting&nbsp;1 aIoU and all four Setting&nbsp;2 metrics on both splits. Among the baselines, a good localizer is not necessarily a good responder: XMFNet ranks last in seen aIoU (0.219) but second in seen Change IoU (0.408).</p>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-bar">
+      <div class="seg" role="group" aria-label="Split">
+        <button type="button" data-split="seen" aria-pressed="true">Seen</button>
+        <button type="button" data-split="unseen" aria-pressed="false">Unseen</button>
+      </div>
+      <label>x <select id="cx"><option value="aIoU">aIoU</option><option value="AP">AP</option><option value="AUC">AUC</option><option value="SIM">SIM</option></select></label>
+      <label>y <select id="cy"><option value="CIoU">Change IoU</option><option value="Dir">Direction</option><option value="Mag">Magnitude</option><option value="Stab">Stable Rate</option></select></label>
+    </div>
+    <svg id="chart" viewBox="0 0 720 440" role="img" aria-label="Scatter plot of Setting 1 and Setting 2 scores"></svg>
+    <div class="chart-tip" id="chart-tip" hidden></div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Main results">
+      <table id="main-table">
+        <caption>Test results on ContAff, <span id="tbl-split">seen</span> objects. Bold and underline mark the best and second best.</caption>
+        <thead>
+          <tr><th rowspan="2" scope="col">Method</th><th colspan="4" scope="colgroup">Setting 1: localization</th><th colspan="4" scope="colgroup">Setting 2: responsiveness</th></tr>
+          <tr><th scope="col">aIoU</th><th scope="col">AP</th><th scope="col">AUC</th><th scope="col">SIM</th><th scope="col">CIoU</th><th scope="col">Dir.</th><th scope="col">Mag.</th><th scope="col">Stab.</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="fineprint">† Adapted fusion baseline. ‡ IAGNet with ground-truth hand and object boxes. All metrics are higher-is-better. A constant predictor scores 0 / 0 / 0 / 1.000 on CIoU / Dir. / Mag. / Stab., so Stable Rate is read together with the three change metrics.</p>
+  </div>
+</section>
+
+<!-- ============ Citation ============ -->
+<section class="block narrow" id="citation" aria-labelledby="citation-title">
+  <h2 id="citation-title">Citation</h2>
+  <div class="bib">
+    <button type="button" id="copy-bib">Copy</button>
+<pre id="bibtex">@inproceedings{xu2027contaff,
+  title     = {ContAff: Measuring Interaction Responsiveness in
+               Contact-Aligned 3D Affordance Grounding},
+  author    = {Xu, Tianming and Wang, Ziyi and Wang, Xinshun and
+               Gong, Jianian and Su, Yuqi and Wang, Yiwei and
+               Cai, Yujun and Liu, Mengyuan},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}</pre>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <p>ContAff · AAAI 2027</p>
+  <a href="#top">Back to top</a>
+</footer>
+
+<dialog id="lightbox" aria-labelledby="lb-title">
+  <div class="lb-bar"><strong id="lb-title"></strong><form method="dialog"><button>Close</button></form></div>
+  <div class="lb-body"><img id="lb-img" alt=""></div>
+</dialog>
+
+</body>
+</html>

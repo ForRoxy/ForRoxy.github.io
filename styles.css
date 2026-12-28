@@ -164,7 +164,7 @@ h1 {
 }
 
 .section,
-#contaff {
+.publication {
   scroll-margin-top: 1rem;
 }
 
@@ -201,6 +201,10 @@ h3 {
   color: var(--muted);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
+}
+
+.publication + .publication {
+  margin-top: 1.25rem;
 }
 
 .publication h3 {
